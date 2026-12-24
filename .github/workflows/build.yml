@@ -1,0 +1,36 @@
+name: Build PZY Engine
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'PZY-ENGINE-Source.zip'
+      - '.github/workflows/build-engine.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source
+        run: |
+          rm -rf .engine && mkdir .engine
+          unzip -q PZY-ENGINE-Source.zip -d .engine
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build
+        run: gradle --no-daemon --console=plain -p .engine/PZY-ENGINE build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PZY-Engine-JAR
+          path: .engine/PZY-ENGINE/build/libs/pzy-engine-0.1.0.jar
+          if-no-files-found: error
